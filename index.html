@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a16">
+<title>Gemini Image Studio</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar glass">
+  <div class="brand"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Gemini Image Studio</span></div>
+  <div class="actions">
+    <button id="btnCompare" class="chip" disabled aria-pressed="false">Compare</button>
+    <button id="btnOpen" class="chip primary">Open</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="drop" class="drop">
+    <div class="drop-card glass">
+      <h1>Edit your Gemini images</h1>
+      <p>Everything runs on your device. Nothing is uploaded.</p>
+      <button id="btnPick" class="big primary">Choose an image</button>
+      <small>or drag and drop one here · PNG, JPEG, WebP</small>
+    </div>
+  </div>
+  <div id="work" class="work" hidden>
+    <div id="frame" class="frame">
+      <canvas id="cv"></canvas>
+      <img id="before" alt="Original image" hidden>
+      <div id="cropbox" hidden></div>
+      <span id="tagB" class="tag" hidden>Original</span>
+      <span id="tagA" class="tag right" hidden>Edited</span>
+    </div>
+    <input id="cmp" type="range" min="0" max="100" value="50" aria-label="Before and after slider" hidden>
+  </div>
+</main>
+
+<input id="file" type="file" accept="image/*" hidden>
+
+<section id="sheet" class="sheet glass" hidden>
+  <nav class="tabs" role="tablist">
+    <button data-tab="crop" class="on">Crop</button>
+    <button data-tab="resize">Resize</button>
+    <button data-tab="rotate">Rotate</button>
+    <button data-tab="adjust">Adjust</button>
+    <button data-tab="export">Export</button>
+    <button data-tab="info">Info</button>
+  </nav>
+
+  <div class="panel" data-panel="crop">
+    <div class="row wrap" id="ratios">
+      <button class="chip on" data-r="0">Free</button><button class="chip" data-r="1">1:1</button>
+      <button class="chip" data-r="1.3333">4:3</button><button class="chip" data-r="0.75">3:4</button>
+      <button class="chip" data-r="1.7778">16:9</button><button class="chip" data-r="0.5625">9:16</button>
+    </div>
+    <label>Left <output></output><input type="range" id="cl" min="0" max="90" value="0"></label>
+    <label>Right <output></output><input type="range" id="cr" min="0" max="90" value="0"></label>
+    <label>Top <output></output><input type="range" id="ct" min="0" max="90" value="0"></label>
+    <label>Bottom <output></output><input type="range" id="cb" min="0" max="90" value="0"></label>
+  </div>
+
+  <div class="panel" data-panel="resize" hidden>
+    <div class="row">
+      <label class="num">Width (px)<input type="number" id="rw" min="1" inputmode="numeric"></label>
+      <label class="num">Height (px)<input type="number" id="rh" min="1" inputmode="numeric"></label>
+    </div>
+    <div class="row wrap" id="scales">
+      <button class="chip" data-s="0.25">25%</button><button class="chip" data-s="0.5">50%</button>
+      <button class="chip" data-s="0.75">75%</button><button class="chip on" data-s="1">100%</button>
+    </div>
+    <p class="hint">Aspect ratio is always kept. Change the crop to change proportions.</p>
+  </div>
+
+  <div class="panel" data-panel="rotate" hidden>
+    <div class="row wrap">
+      <button class="big" id="rL">⟲ Rotate left</button><button class="big" id="rR">⟳ Rotate right</button>
+      <button class="big" id="fH">⇋ Flip horizontal</button><button class="big" id="fV">⇅ Flip vertical</button>
+    </div>
+  </div>
+
+  <div class="panel" data-panel="adjust" hidden>
+    <label>Brightness <output></output><input type="range" id="ab" min="0" max="200" value="100"></label>
+    <label>Contrast <output></output><input type="range" id="ac" min="0" max="200" value="100"></label>
+    <label>Saturation <output></output><input type="range" id="as" min="0" max="200" value="100"></label>
+    <button class="chip" id="adjReset">Reset adjustments</button>
+  </div>
+
+  <div class="panel" data-panel="export" hidden>
+    <div class="row wrap" id="fmts">
+      <button class="chip on" data-f="png">PNG</button><button class="chip" data-f="jpeg">JPEG</button>
+    </div>
+    <label id="qWrap" hidden>JPEG quality <output></output><input type="range" id="q" min="50" max="100" value="92"></label>
+    <label class="num">File name<input type="text" id="name" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" id="sidecar" checked> Also save a provenance note (.json)</label>
+    <button class="big primary" id="btnExport">Download edited copy</button>
+    <button class="big" id="btnOrig">Download original, unchanged</button>
+    <button class="big ghost" id="btnReset">Reset all edits</button>
+    <p class="hint">Your original file is never modified. Exports are new copies.</p>
+  </div>
+
+  <div class="panel" data-panel="info" hidden>
+    <dl id="meta"></dl>
+    <label class="num">Attribution / source<input type="text" id="attr" value="Generated with Google Gemini"></label>
+    <p class="hint">Exported images are re-encoded in your browser, so file metadata (EXIF, C2PA content credentials) is not carried over. Editing, resizing or re-saving does <b>not</b> remove, bypass or disable SynthID, an invisible watermark that may remain in AI-generated pixels. This app does not detect or alter SynthID. Please keep attribution when sharing, and follow the platform's AI-content disclosure rules.</p>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
